@@ -14,7 +14,7 @@ Urutan pengerjaan bertahap untuk menyelesaikan MVP sesuai [SPEC.md](./SPEC.md) d
   - Implementasi refresh session & proteksi route (redirect user belum login ke `/login`, arahkan `/` ke `/dashboard` atau `/login`) sesuai konvensi Next.js 16 (`src/proxy.ts` / `src/middleware.ts`).
   - Siapkan base styling iOS Liquid Glass di `src/app/globals.css` dan `src/app/layout.tsx` (mesh gradient lembut, warna aksen Deep Royal Blue `#0b2275`, utility glassmorphism).
 
-- [ ] **Task 3: Halaman Autentikasi (`/login`, `/register`) & Auth Actions**
+- [x] **Task 3: Halaman Autentikasi (`/login`, `/register`) & Auth Actions**
   - Buat Server Actions untuk `login`, `register` (Email, Password, Nama Lengkap dengan validasi input), dan `logout`.
   - Bangun halaman `/login` dan `/register` responsif mobile-first dengan gaya iOS Liquid Glass dan feedback error/loading.
 
