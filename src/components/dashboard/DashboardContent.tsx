@@ -1,10 +1,11 @@
-import { AlertCircle, Plus } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import {
   AdminStatsGrid,
   type TicketStats,
 } from "@/components/dashboard/AdminStatsGrid";
+import { CreateTicketModal } from "@/components/dashboard/CreateTicketModal";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { TicketFilters } from "@/components/dashboard/TicketFilters";
 import { TicketList } from "@/components/dashboard/TicketList";
@@ -41,9 +42,7 @@ function parsePriority(value: string | undefined): TicketPriority | "all" {
     : "all";
 }
 
-function normalizeAuthor(
-  raw: TicketAuthor | TicketAuthor[] | null,
-): TicketAuthor | null {
+function normalizeAuthor(raw: TicketAuthor | TicketAuthor[] | null): TicketAuthor | null {
   if (!raw) return null;
   return Array.isArray(raw) ? (raw[0] ?? null) : raw;
 }
@@ -69,18 +68,9 @@ export async function DashboardContent({
     );
   }
 
-  const [resolvedParams, supabase] = await Promise.all([
-    searchParams,
-    createClient(),
-  ]);
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
+  const [resolvedParams, supabase] = await Promise.all([searchParams, createClient()]);
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
@@ -122,7 +112,7 @@ export async function DashboardContent({
     profiles: normalizeAuthor(row.profiles),
   }));
 
-  const stats: TicketStats = allTickets.reduce<TicketStats>(
+  const stats = allTickets.reduce<TicketStats>(
     (acc, ticket) => {
       if (ticket.status === "open") acc.open += 1;
       else if (ticket.status === "in_progress") acc.inProgress += 1;
@@ -157,17 +147,7 @@ export async function DashboardContent({
             </p>
           </div>
 
-          {!isAdmin ? (
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              className="inline-flex min-h-11 shrink-0 cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-accent/80 px-5 text-sm font-semibold text-canvas opacity-80 shadow-lg shadow-black/25"
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Buat Tiket Baru</span>
-            </button>
-          ) : null}
+          {!isAdmin ? <CreateTicketModal /> : null}
         </div>
 
         {isAdmin ? <AdminStatsGrid stats={stats} /> : null}

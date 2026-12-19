@@ -24,7 +24,7 @@ Urutan pengerjaan bertahap untuk menyelesaikan MVP sesuai [SPEC.md](./SPEC.md) d
     - **User:** daftar tiket milik sendiri + filter status.
     - **Admin/Teknisi:** semua tiket + ringkasan statistik (Total Open, In Progress, Resolved) + filter status & prioritas.
 
-- [ ] **Task 5: Fitur Buat Tiket Baru (Modal & Server Action)**
+- [x] **Task 5: Fitur Buat Tiket Baru (Modal & Server Action)**
   - Buat Server Action `createTicket` dengan validasi ketat (judul, kategori `Hardware | Software | Network | Account`, prioritas `low | medium | high`, deskripsi tidak kosong/spasi saja) dan revalidasi `/dashboard`.
   - Bangun komponen modal **Buat Tiket Baru** di `src/components/` yang bisa ditutup dengan tombol `Esc`, memiliki `aria-label` pada tombol ikon, dan terhubung dari tombol di `/dashboard`.
 
