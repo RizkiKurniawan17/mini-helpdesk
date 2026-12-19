@@ -118,31 +118,33 @@ export function TicketStatusControl({
           })}
         </div>
 
-        {state.error ? (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
-          >
-            <AlertCircle
-              className="mt-0.5 h-4 w-4 shrink-0 text-rose-300"
-              aria-hidden="true"
-            />
-            <span>{state.error}</span>
-          </div>
-        ) : null}
+        <div aria-live="polite" aria-atomic="true" className="empty:hidden space-y-2">
+          {state.error ? (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
+            >
+              <AlertCircle
+                className="mt-0.5 h-4 w-4 shrink-0 text-rose-300"
+                aria-hidden="true"
+              />
+              <span>{state.error}</span>
+            </div>
+          ) : null}
 
-        {state.success && !state.error ? (
-          <div
-            role="status"
-            className="flex items-start gap-2 rounded-2xl border border-emerald-400/35 bg-emerald-950/55 px-4 py-3 text-sm text-emerald-200"
-          >
-            <CheckCircle2
-              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
-              aria-hidden="true"
-            />
-            <span>{state.success}</span>
-          </div>
-        ) : null}
+          {state.success && !state.error ? (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-2xl border border-emerald-400/35 bg-emerald-950/55 px-4 py-3 text-sm text-emerald-200"
+            >
+              <CheckCircle2
+                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+                aria-hidden="true"
+              />
+              <span>{state.success}</span>
+            </div>
+          ) : null}
+        </div>
       </form>
     </section>
   );

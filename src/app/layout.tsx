@@ -15,12 +15,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  applicationName: "Mini IT Helpdesk",
   title: {
     default: "Mini IT Helpdesk",
     template: "%s | Mini IT Helpdesk",
   },
   description:
     "Aplikasi IT Helpdesk untuk mengirim keluhan, memantau progres tiket, dan berdiskusi langsung bersama teknisi.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "Mini IT Helpdesk",
+    title: "Mini IT Helpdesk",
+    description:
+      "Aplikasi IT Helpdesk untuk mengirim keluhan, memantau progres tiket, dan berdiskusi langsung bersama teknisi.",
+  },
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+  },
 };
 
 export const viewport: Viewport = {

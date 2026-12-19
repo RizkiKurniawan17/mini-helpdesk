@@ -12,7 +12,16 @@ type DashboardHeaderProps = {
 export function DashboardHeader({ fullName, role }: DashboardHeaderProps) {
   return (
     <header className="sticky top-0 z-20 px-4 pt-4 sm:px-6">
-      <div className="liquid-glass mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-3xl px-4 py-3 sm:px-6">
+      <a
+        href="#main-content"
+        className="visually-hidden fixed top-3 left-4 z-50 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-canvas shadow-lg"
+      >
+        Lewati ke konten utama
+      </a>
+      <nav
+        aria-label="Utama"
+        className="liquid-glass mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-3xl px-4 py-3 sm:px-6"
+      >
         <Link
           href="/dashboard"
           className="flex min-w-0 items-center gap-2.5 rounded-2xl transition-opacity hover:opacity-90"
@@ -44,14 +53,14 @@ export function DashboardHeader({ fullName, role }: DashboardHeaderProps) {
             <button
               type="submit"
               aria-label="Keluar dari akun"
-              className="liquid-pill flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 text-sm font-medium text-foreground transition hover:border-muted/60 hover:bg-surface/65 active:scale-[0.98] sm:px-4"
+              className="liquid-pill flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 px-3 text-sm font-medium text-foreground transition hover:border-muted/60 hover:bg-surface/65 active:scale-[0.98] sm:px-4"
             >
               <LogOut className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
               <span className="hidden sm:inline">Keluar</span>
             </button>
           </form>
         </div>
-      </div>
+      </nav>
     </header>
   );
 }

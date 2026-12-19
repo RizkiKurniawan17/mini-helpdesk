@@ -48,15 +48,17 @@ export function CreateTicketForm({ onSuccess, onCancel }: CreateTicketFormProps)
 
   return (
     <form action={formAction} className="space-y-4">
-      {state.error ? (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
-          <span>{state.error}</span>
-        </div>
-      ) : null}
+      <div aria-live="polite" aria-atomic="true" className="empty:hidden">
+        {state.error ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
+            <span>{state.error}</span>
+          </div>
+        ) : null}
+      </div>
 
       <div className="space-y-1.5">
         <label htmlFor="ticket-title" className="block text-sm font-medium text-foreground">

@@ -330,6 +330,32 @@ export async function createComment(
       };
     }
 
+    const { data: accessibleTicket, error: ticketLookupError } = await supabase
+      .from("tickets")
+      .select("id")
+      .eq("id", ticketId)
+      .maybeSingle();
+
+    if (ticketLookupError) {
+      console.error("[tickets] comment lookup error:", ticketLookupError);
+      return {
+        error:
+          process.env.NODE_ENV === "development"
+            ? ticketLookupError.message
+            : "Gagal memverifikasi akses tiket. Silakan coba lagi.",
+        value: message,
+        successCount: prevState.successCount,
+      };
+    }
+
+    if (!accessibleTicket) {
+      return {
+        error: "Tiket tidak ditemukan atau Anda tidak berhak berkomentar di tiket ini.",
+        value: message,
+        successCount: prevState.successCount,
+      };
+    }
+
     const { error: insertError } = await supabase
       .from("ticket_comments")
       .insert({

@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Daftar Akun",
   description:
     "Buat akun baru di Mini IT Helpdesk untuk mulai mengirim dan melacak tiket IT.",
+  robots: { index: false, follow: false },
 };
 
 export default function RegisterPage() {

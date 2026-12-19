@@ -5,6 +5,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 export const metadata: Metadata = {
   title: "Masuk",
   description: "Masuk ke akun Mini IT Helpdesk Anda untuk mengelola tiket IT.",
+  robots: { index: false, follow: false },
 };
 
 export default function LoginPage() {

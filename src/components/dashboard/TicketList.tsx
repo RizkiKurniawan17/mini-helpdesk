@@ -67,7 +67,7 @@ export function TicketList({
 
   return (
     <section aria-label="Daftar tiket">
-      <ul className="grid grid-cols-1 gap-4">
+      <ul role="list" className="grid grid-cols-1 gap-4">
         {tickets.map((ticket) => (
           <li key={ticket.id}>
             <Link

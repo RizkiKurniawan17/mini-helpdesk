@@ -8,6 +8,7 @@ import {
 export const metadata: Metadata = {
   title: "Dashboard",
   description: "Kelola dan pantau tiket layanan IT Helpdesk Anda.",
+  robots: { index: false, follow: false },
 };
 
 function DashboardSkeleton() {

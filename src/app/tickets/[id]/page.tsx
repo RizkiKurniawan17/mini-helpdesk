@@ -5,6 +5,7 @@ import { TicketDetailContent } from "@/components/tickets/TicketDetailContent";
 export const metadata: Metadata = {
   title: "Detail Tiket",
   description: "Lihat detail keluhan IT, status pengerjaan, dan diskusi tiket.",
+  robots: { index: false, follow: false },
 };
 
 function TicketDetailSkeleton() {

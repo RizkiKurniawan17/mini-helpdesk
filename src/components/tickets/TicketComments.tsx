@@ -75,7 +75,7 @@ export function TicketComments({
           </p>
         </div>
       ) : (
-        <ol className="space-y-3.5">
+        <ol role="list" className="space-y-3.5">
           {comments.map((comment) => {
             const isTechnician = comment.profiles?.role === "admin";
             const isOwn = comment.user_id === currentUserId;
