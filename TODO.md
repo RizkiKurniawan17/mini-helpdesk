@@ -18,7 +18,7 @@ Urutan pengerjaan bertahap untuk menyelesaikan MVP sesuai [SPEC.md](./SPEC.md) d
   - Buat Server Actions untuk `login`, `register` (Email, Password, Nama Lengkap dengan validasi input), dan `logout`.
   - Bangun halaman `/login` dan `/register` responsif mobile-first dengan gaya iOS Liquid Glass dan feedback error/loading.
 
-- [ ] **Task 4: Dashboard Tiket (`/dashboard`), RBAC View & Filter**
+- [x] **Task 4: Dashboard Tiket (`/dashboard`), RBAC View & Filter**
   - Buat komponen header/navbar (nama user, badge role `User` / `Teknisi`, tombol logout) dan komponen reusable untuk badge status (`Open`, `In Progress`, `Resolved`), prioritas (`Low`, `Medium`, `High`), dan kategori.
   - Bangun halaman `/dashboard`:
     - **User:** daftar tiket milik sendiri + filter status.

@@ -52,6 +52,21 @@ function mapSupabaseAuthError(message: string): string {
     return "Kata sandi tidak memenuhi syarat keamanan minimum (minimal 6 karakter).";
   }
 
+  if (process.env.NODE_ENV === "development" && message.trim().length > 0) {
+    return message;
+  }
+
+  return "Terjadi kendala saat memproses permintaan. Silakan coba lagi.";
+}
+
+function formatUnexpectedAuthError(error: unknown): string {
+  if (process.env.NODE_ENV === "development") {
+    if (error instanceof Error && error.message.trim().length > 0) {
+      return error.message;
+    }
+    return String(error);
+  }
+
   return "Terjadi kendala saat memproses permintaan. Silakan coba lagi.";
 }
 
@@ -89,15 +104,24 @@ export async function loginAction(
     };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email: rawEmail,
-    password,
-  });
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signInWithPassword({
+      email: rawEmail,
+      password,
+    });
 
-  if (error) {
+    if (error) {
+      console.error("[auth] error:", error);
+      return {
+        error: mapSupabaseAuthError(error.message),
+        values: { email: rawEmail },
+      };
+    }
+  } catch (error) {
+    console.error("[auth] error:", error);
     return {
-      error: mapSupabaseAuthError(error.message),
+      error: formatUnexpectedAuthError(error),
       values: { email: rawEmail },
     };
   }
@@ -151,26 +175,39 @@ export async function registerAction(
     };
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email: rawEmail,
-    password,
-    options: {
-      data: {
-        full_name: fullName,
-      },
-    },
-  });
+  let hasSession = false;
 
-  if (error) {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.signUp({
+      email: rawEmail,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+        },
+      },
+    });
+
+    if (error) {
+      console.error("[auth] error:", error);
+      return {
+        error: mapSupabaseAuthError(error.message),
+        values: { fullName, email: rawEmail },
+      };
+    }
+
+    hasSession = Boolean(data.session);
+  } catch (error) {
+    console.error("[auth] error:", error);
     return {
-      error: mapSupabaseAuthError(error.message),
+      error: formatUnexpectedAuthError(error),
       values: { fullName, email: rawEmail },
     };
   }
 
   // Jika Supabase memerlukan konfirmasi email, session belum langsung aktif.
-  if (!data.session) {
+  if (!hasSession) {
     return {
       success:
         "Akun berhasil dibuat. Silakan cek kotak masuk email Anda untuk verifikasi sebelum masuk.",
