@@ -24,17 +24,17 @@ export function AuthShell({
       <div className="w-full max-w-md space-y-6">
         <header className="flex flex-col items-center text-center">
           <div className="liquid-pill mb-4 inline-flex items-center gap-2.5 px-4 py-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white shadow-sm shadow-brand/30">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-canvas shadow-sm shadow-black/30">
               <Headset className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="text-sm font-semibold tracking-tight text-brand">
+            <span className="text-sm font-semibold tracking-tight text-foreground">
               Mini IT Helpdesk
             </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {title}
           </h1>
-          <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-slate-600">
+          <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted">
             {subtitle}
           </p>
         </header>
@@ -46,11 +46,11 @@ export function AuthShell({
           {children}
         </section>
 
-        <p className="text-center text-sm text-slate-600">
+        <p className="text-center text-sm text-muted">
           {footerPrompt}{" "}
           <Link
             href={footerLinkHref}
-            className="font-semibold text-brand underline-offset-4 transition-colors hover:text-brand-hover hover:underline"
+            className="font-semibold text-foreground underline decoration-muted/40 underline-offset-4 transition-colors hover:text-muted hover:decoration-muted"
           >
             {footerLinkLabel}
           </Link>

@@ -1,20 +1,28 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --in-oklab: ;
-  --background: #f2f6ff;
-  --foreground: #0f172a;
-  --brand-royal: #0b2275;
-  --brand-royal-hover: #081a5c;
-  --brand-royal-soft: color-mix(in oklab, #0b2275 12%, transparent);
-  --glass-surface: rgba(255, 255, 255, 0.62);
-  --glass-surface-top: rgba(255, 255, 255, 0.78);
-  --glass-surface-bottom: rgba(255, 255, 255, 0.46);
-  --glass-pill-surface: rgba(255, 255, 255, 0.56);
-  --glass-border: rgba(255, 255, 255, 0.76);
-  --glass-highlight: rgba(255, 255, 255, 0.9);
-  --glass-shadow-ambient: rgba(11, 34, 117, 0.14);
-  --glass-shadow-contact: rgba(15, 23, 42, 0.06);
+  --color-base-dark: #101820;
+  --color-surface-secondary: #354b60;
+  --color-accent-primary: #7394ac;
+  --color-accent-hover: #8caac0;
+  --color-muted-glow: #b8d0de;
+  --color-text-primary: #f0f5f7;
+
+  --glass-surface: rgba(16, 24, 32, 0.55);
+  --glass-surface-top: rgba(53, 75, 96, 0.36);
+  --glass-surface-bottom: rgba(16, 24, 32, 0.62);
+  --glass-pill-surface: rgba(53, 75, 96, 0.28);
+  --glass-border: rgba(184, 208, 222, 0.22);
+  --glass-pill-border: rgba(184, 208, 222, 0.3);
+  --glass-highlight: rgba(240, 245, 247, 0.16);
+  --glass-shadow-deep: rgba(4, 8, 14, 0.52);
+  --glass-shadow-glow: rgba(115, 148, 172, 0.12);
+
+  --autofill-bg: #182532;
+  --autofill-ring: #7394ac;
+  accent-color: var(--color-accent-primary);
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -24,65 +32,90 @@
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-brand: var(--brand-royal);
-  --color-brand-hover: var(--brand-royal-hover);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--color-base-dark);
+  --color-surface: var(--color-surface-secondary);
+  --color-accent: var(--color-accent-primary);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-muted: var(--color-muted-glow);
+  --color-background: var(--color-base-dark);
+  --color-foreground: var(--color-text-primary);
+  --font-sans: "Helvetica Neue", var(--font-inter), Inter, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
+    background-color: var(--color-base-dark);
     scroll-behavior: smooth;
   }
 
   body {
     min-height: 100dvh;
-    color: var(--foreground);
-    font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-    background-color: var(--background);
+    color: var(--color-text-primary);
+    font-family: "Helvetica Neue", var(--font-inter), Inter, system-ui,
+      -apple-system, sans-serif;
+    background-color: var(--color-base-dark);
     background-image:
       radial-gradient(
-        68% 58% at 12% 8%,
-        rgba(11, 34, 117, 0.16) 0%,
-        rgba(11, 34, 117, 0) 70%
+        70% 56% at 14% 10%,
+        rgba(53, 75, 96, 0.62) 0%,
+        rgba(53, 75, 96, 0) 70%
       ),
       radial-gradient(
-        56% 52% at 88% 12%,
-        rgba(56, 189, 248, 0.22) 0%,
-        rgba(56, 189, 248, 0) 68%
+        56% 48% at 86% 14%,
+        rgba(115, 148, 172, 0.32) 0%,
+        rgba(115, 148, 172, 0) 68%
       ),
       radial-gradient(
-        60% 56% at 80% 88%,
-        rgba(129, 140, 248, 0.2) 0%,
-        rgba(129, 140, 248, 0) 70%
+        48% 44% at 50% 0%,
+        rgba(184, 208, 222, 0.14) 0%,
+        rgba(184, 208, 222, 0) 65%
       ),
       radial-gradient(
-        58% 52% at 16% 86%,
-        rgba(191, 219, 254, 0.36) 0%,
-        rgba(191, 219, 254, 0) 72%
+        64% 58% at 82% 88%,
+        rgba(53, 75, 96, 0.5) 0%,
+        rgba(53, 75, 96, 0) 72%
+      ),
+      radial-gradient(
+        54% 50% at 16% 86%,
+        rgba(115, 148, 172, 0.22) 0%,
+        rgba(115, 148, 172, 0) 70%
       ),
       linear-gradient(
-        160deg var(--in-oklab),
-        #f7f9ff 0%,
-        #edf3ff 52%,
-        #e8eefc 100%
+        165deg var(--in-oklab),
+        #101820 0%,
+        #14202b 48%,
+        #101820 100%
       );
     background-attachment: fixed;
     background-repeat: no-repeat;
   }
 
+  :where(h1, h2, h3) {
+    letter-spacing: -0.025em;
+  }
+
   :where(a, button, input, select, textarea):focus-visible {
-    outline: 2px solid var(--brand-royal);
+    outline: 2px solid var(--color-muted-glow);
     outline-offset: 2px;
+  }
+
+  input:is(:autofill, :-webkit-autofill),
+  textarea:is(:autofill, :-webkit-autofill),
+  select:is(:autofill, :-webkit-autofill) {
+    box-shadow:
+      inset 0 0 0 2px var(--autofill-ring),
+      inset 0 0 0 100vmax var(--autofill-bg);
+    -webkit-text-fill-color: var(--color-text-primary);
+    caret-color: var(--color-text-primary);
+    border-color: var(--autofill-ring);
   }
 }
 
 @layer components {
   /*
-   * Surface kaca utama gaya iOS Liquid Glass.
+   * Surface dark frosted glass utama.
    * Sengaja TIDAK memakai content-visibility: auto agar backdrop-filter: blur()
    * selalu aktif penuh di seluruh viewport.
    */
@@ -96,44 +129,44 @@
       var(--glass-surface-top) 0%,
       var(--glass-surface-bottom) 100%
     );
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
     box-shadow:
       inset 0 1px 0 0 var(--glass-highlight),
-      inset 0 -1px 0 0 rgba(11, 34, 117, 0.05),
-      0 14px 36px -14px var(--glass-shadow-ambient),
-      0 2px 8px -2px var(--glass-shadow-contact);
+      inset 0 -1px 0 0 rgba(16, 24, 32, 0.45),
+      0 20px 44px -16px var(--glass-shadow-deep),
+      0 2px 10px -2px var(--glass-shadow-glow);
   }
 
   /*
-   * Elemen kapsul frosted glass untuk tombol navigasi, filter chip, dan badge.
+   * Kapsul transparan gelap untuk navigasi, chip filter, dan badge.
    */
   .liquid-pill {
     border-radius: 9999px;
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--glass-pill-border);
+    color: var(--color-text-primary);
     background-color: var(--glass-pill-surface);
     background-image: linear-gradient(
       180deg var(--in-oklab),
-      rgba(255, 255, 255, 0.8) 0%,
-      rgba(255, 255, 255, 0.44) 100%
+      rgba(184, 208, 222, 0.14) 0%,
+      rgba(16, 24, 32, 0.36) 100%
     );
-    -webkit-backdrop-filter: blur(20px) saturate(170%);
-    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
     box-shadow:
       inset 0 1px 0 0 var(--glass-highlight),
-      0 6px 18px -8px var(--glass-shadow-ambient),
-      0 1px 3px 0 var(--glass-shadow-contact);
+      0 8px 20px -10px var(--glass-shadow-deep);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .liquid-glass {
-    background-color: rgba(255, 255, 255, 0.92);
+    background-color: rgba(16, 24, 32, 0.92);
     background-image: none;
   }
 
   .liquid-pill {
-    background-color: rgba(255, 255, 255, 0.9);
+    background-color: rgba(34, 49, 64, 0.92);
     background-image: none;
   }
 }

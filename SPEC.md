@@ -5,7 +5,7 @@ Web aplikasi IT Helpdesk full-stack dengan sistem login dan pembedaan role (**Us
 
 ## 2. Tech Stack
 - **Framework:** Next.js (App Router) + TypeScript (strict)
-- **Styling:** Tailwind CSS + `lucide-react` (gaya iOS Liquid Glass, responsive mobile-first)
+- **Styling:** Tailwind CSS + `lucide-react` (gaya Dark Atmospheric Frosted Glass, responsive mobile-first)
 - **Backend & Database:** Supabase (Auth + PostgreSQL + Row Level Security) via `@supabase/supabase-js` dan `@supabase/ssr`
 - **Deployment:** Vercel
 
@@ -41,5 +41,11 @@ Web aplikasi IT Helpdesk full-stack dengan sistem login dan pembedaan role (**Us
 - `admin` boleh melihat semua tiket, mengubah status semua tiket, dan berkomentar di semua tiket.
 
 ## 6. Referensi Desain & UI
-- **Gaya:** iOS Liquid Glass (mesh gradient lembut, `backdrop-blur-2xl`, border putih tipis mengilap, sudut `rounded-3xl`).
-- **Warna:** Deep Royal Blue (`#0b2275`) untuk aksen utama. Status badge: `Open` (Amber), `In Progress` (Blue), `Resolved` (Emerald). Prioritas `High` (Rose).
+- **Gaya:** Dark Atmospheric Frosted Glass (mesh gradient kabut biru gelap lembut, `backdrop-blur-2xl` / `blur(24px) saturate(160%)`, border tipis berkilau `rgba(184, 208, 222, 0.22)`, sudut `rounded-3xl`, tipografi sans-serif neo-grotesque `"Helvetica Neue", Inter, system-ui, sans-serif` dengan tracking rapat pada heading).
+- **Palet Warna Utama:**
+  - Base / Background Gelap: `#101820`
+  - Surface / Card Secondary: `#354B60`
+  - Primary Accent: `#7394AC`
+  - Muted Text / Border Glow: `#B8D0DE`
+  - Primary Text / Highlight: `#F0F5F7`
+- **Status & Prioritas Badge (kontras tinggi di atas surface gelap):** Status `Open` (Amber), `In Progress` (Blue/Sky), `Resolved` (Emerald). Prioritas `High` (Rose).
