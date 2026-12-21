@@ -11,7 +11,9 @@ create extension if not exists "pgcrypto";
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  full_name text not null check (length(btrim(full_name)) > 0),
+  full_name text not null
+    constraint profiles_full_name_length_check
+    check (char_length(btrim(full_name)) between 1 and 100),
   role text not null default 'user' check (role in ('user', 'admin')),
   created_at timestamptz not null default timezone('utc', now())
 );
@@ -19,8 +21,12 @@ create table if not exists public.profiles (
 create table if not exists public.tickets (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null,
-  title text not null check (length(btrim(title)) > 0),
-  description text not null check (length(btrim(description)) > 0),
+  title text not null
+    constraint tickets_title_length_check
+    check (char_length(btrim(title)) between 3 and 140),
+  description text not null
+    constraint tickets_description_length_check
+    check (char_length(btrim(description)) between 5 and 4000),
   category text not null check (category in ('Hardware', 'Software', 'Network', 'Account')),
   priority text not null default 'medium' check (priority in ('low', 'medium', 'high')),
   status text not null default 'open' check (status in ('open', 'in_progress', 'resolved')),
@@ -34,7 +40,9 @@ create table if not exists public.ticket_comments (
   id uuid primary key default gen_random_uuid(),
   ticket_id uuid not null,
   user_id uuid not null,
-  message text not null check (length(btrim(message)) > 0),
+  message text not null
+    constraint ticket_comments_message_length_check
+    check (char_length(btrim(message)) between 1 and 2000),
   created_at timestamptz not null default timezone('utc', now()),
   constraint ticket_comments_ticket_id_fkey
     foreign key (ticket_id) references public.tickets (id) on delete cascade,
@@ -103,6 +111,8 @@ begin
   if extracted_name is null then
     extracted_name := coalesce(nullif(split_part(coalesce(new.email, ''), '@', 1), ''), 'User');
   end if;
+
+  extracted_name := left(extracted_name, 100);
 
   insert into public.profiles (id, full_name, role)
   values (new.id, extracted_name, 'user')
@@ -238,6 +248,26 @@ create policy "ticket_comments_insert_policy"
       )
     )
   );
+
+-- Pastikan batasan panjang input tetap terpasang di database yang sudah ada
+-- (mencegah bypass validasi aplikasi melalui panggilan langsung ke PostgREST).
+alter table public.profiles
+  drop constraint if exists profiles_full_name_length_check,
+  add constraint profiles_full_name_length_check
+    check (char_length(btrim(full_name)) between 1 and 100);
+
+alter table public.tickets
+  drop constraint if exists tickets_title_length_check,
+  add constraint tickets_title_length_check
+    check (char_length(btrim(title)) between 3 and 140),
+  drop constraint if exists tickets_description_length_check,
+  add constraint tickets_description_length_check
+    check (char_length(btrim(description)) between 5 and 4000);
+
+alter table public.ticket_comments
+  drop constraint if exists ticket_comments_message_length_check,
+  add constraint ticket_comments_message_length_check
+    check (char_length(btrim(message)) between 1 and 2000);
 
 -- ============================================================================
 -- 5. CATATAN PROMOSI ADMIN MANUAL (Jalankan terpisah jika diperlukan)

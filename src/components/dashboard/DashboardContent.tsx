@@ -104,7 +104,7 @@ export async function DashboardContent({
     query = query.eq("user_id", user.id);
   }
 
-  const { data: rawTickets, error: ticketsError } = await query;
+  const { data: rawTickets, error: ticketsError } = await query.limit(200);
   if (ticketsError) console.error("[dashboard] tickets error:", ticketsError);
 
   const allTickets: TicketWithAuthor[] = (rawTickets ?? []).map((row) => ({

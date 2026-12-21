@@ -130,7 +130,9 @@ export async function TicketDetailContent({
           "id, ticket_id, user_id, message, created_at, profiles(id, full_name, role)",
         )
         .eq("ticket_id", id)
-        .order("created_at", { ascending: true }),
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .limit(500),
     ]);
 
   if (ticketError) console.error("[tickets] detail error:", ticketError);
@@ -179,10 +181,11 @@ export async function TicketDetailContent({
           <>
             <TicketDetailCard ticket={ticket} isAdmin={isAdmin} />
             <TicketComments
+              key={ticket.id}
               ticketId={ticket.id}
               currentUserId={user.id}
-              comments={comments}
-              commentsError={commentErrorMessage}
+              initialComments={comments}
+              initialCommentsError={commentErrorMessage}
             />
           </>
         )}

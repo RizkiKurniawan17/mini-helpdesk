@@ -39,12 +39,6 @@ function mapSupabaseAuthError(message: string): string {
   if (normalized.includes("email not confirmed")) {
     return "Email Anda belum diverifikasi. Silakan cek kotak masuk email Anda.";
   }
-  if (
-    normalized.includes("user already registered") ||
-    normalized.includes("already been registered")
-  ) {
-    return "Email ini sudah terdaftar. Silakan masuk dengan akun Anda.";
-  }
   if (normalized.includes("rate limit") || normalized.includes("too many")) {
     return "Terlalu banyak percobaan. Mohon tunggu beberapa saat lalu coba lagi.";
   }
@@ -190,10 +184,35 @@ export async function registerAction(
     });
 
     if (error) {
+      const normalized = error.message.toLowerCase();
+      if (
+        normalized.includes("user already registered") ||
+        normalized.includes("already been registered")
+      ) {
+        return {
+          success:
+            "Permintaan pendaftaran diterima. Jika email belum terdaftar, silakan cek kotak masuk email Anda untuk verifikasi; jika sudah memiliki akun, silakan masuk.",
+        };
+      }
+
       console.error("[auth] error:", error);
       return {
         error: mapSupabaseAuthError(error.message),
         values: { fullName, email: rawEmail },
+      };
+    }
+
+    // Supabase mengembalikan identities kosong untuk email yang sudah terdaftar
+    // saat proteksi enumerasi aktif; kembalikan pesan netral yang sama.
+    const isObfuscatedExistingUser =
+      Boolean(data.user) &&
+      Array.isArray(data.user?.identities) &&
+      data.user.identities.length === 0;
+
+    if (isObfuscatedExistingUser) {
+      return {
+        success:
+          "Permintaan pendaftaran diterima. Jika email belum terdaftar, silakan cek kotak masuk email Anda untuk verifikasi; jika sudah memiliki akun, silakan masuk.",
       };
     }
 
@@ -210,7 +229,7 @@ export async function registerAction(
   if (!hasSession) {
     return {
       success:
-        "Akun berhasil dibuat. Silakan cek kotak masuk email Anda untuk verifikasi sebelum masuk.",
+        "Permintaan pendaftaran diterima. Jika email belum terdaftar, silakan cek kotak masuk email Anda untuk verifikasi; jika sudah memiliki akun, silakan masuk.",
     };
   }
 

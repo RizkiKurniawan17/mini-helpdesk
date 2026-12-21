@@ -195,8 +195,34 @@
   }
 }
 
+.comment-enter {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.28s ease-out,
+    translate 0.28s ease-out;
+}
+
+@starting-style {
+  .comment-enter {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .comment-enter {
+    translate: none;
+    transition-duration: 0.1s;
+  }
+
+  @starting-style {
+    .comment-enter {
+      translate: none;
+    }
   }
 }
