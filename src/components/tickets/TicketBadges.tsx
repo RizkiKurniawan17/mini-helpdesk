@@ -25,15 +25,15 @@ const STATUS_STYLES: Record<
 > = {
   open: {
     label: "Open",
-    className: "border-amber-400/35 bg-amber-500/15 text-amber-200",
+    className: "border-warning-border bg-warning-bg text-warning-text",
   },
   in_progress: {
     label: "In Progress",
-    className: "border-sky-400/35 bg-sky-500/15 text-sky-200",
+    className: "border-info-border bg-info-bg text-info-text",
   },
   resolved: {
     label: "Resolved",
-    className: "border-emerald-400/35 bg-emerald-500/15 text-emerald-200",
+    className: "border-success-border bg-success-bg text-success-text",
   },
 };
 
@@ -47,11 +47,11 @@ const PRIORITY_STYLES: Record<
   },
   medium: {
     label: "Medium",
-    className: "border-amber-300/30 bg-amber-400/12 text-amber-100",
+    className: "border-warning-border bg-warning-bg text-warning-text",
   },
   high: {
     label: "High",
-    className: "border-rose-400/45 bg-rose-500/20 text-rose-200",
+    className: "border-danger-border bg-danger-bg-strong text-danger-text",
   },
 };
 

@@ -45,7 +45,7 @@ function TicketUnavailableCard({
       </h1>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">{message}</p>
       {devDetail ? (
-        <p className="mt-3 rounded-xl border border-rose-400/30 bg-rose-950/50 px-3 py-2 font-mono text-xs text-rose-200">
+        <p className="mt-3 rounded-xl border border-danger-border bg-danger-bg px-3 py-2 font-mono text-xs text-danger-text">
           {devDetail}
         </p>
       ) : null}
@@ -72,9 +72,9 @@ export async function TicketDetailContent({
       <main className="mx-auto flex w-full max-w-4xl flex-1 items-center justify-center px-4 py-12">
         <div
           role="alert"
-          className="liquid-glass flex max-w-md items-start gap-3 rounded-3xl p-6 text-sm text-rose-200"
+          className="liquid-glass flex max-w-md items-start gap-3 rounded-3xl p-6 text-sm text-danger-text"
         >
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger-icon" aria-hidden="true" />
           <p>Konfigurasi Supabase belum diisi di <code>.env.local</code>.</p>
         </div>
       </main>

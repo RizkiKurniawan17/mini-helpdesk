@@ -38,7 +38,7 @@ const INITIAL_SAVE_STATE: SaveTelegramSettingsState = {};
 const INITIAL_TEST_STATE: TestTelegramNotificationState = {};
 
 const INPUT_CLASS =
-  "min-h-12 w-full rounded-2xl border border-muted/25 bg-canvas/60 px-4 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/80 aria-[invalid=true]:border-rose-400/75";
+  "min-h-12 w-full rounded-2xl border border-muted/25 bg-canvas/60 px-4 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/80 aria-[invalid=true]:border-danger-border";
 
 export function TelegramSettingsForm({
   initialSettings,
@@ -98,10 +98,10 @@ export function TelegramSettingsForm({
       {!serviceRoleConfigured ? (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-2xl border border-amber-400/35 bg-amber-950/45 px-4 py-3 text-sm text-amber-200"
+          className="flex items-start gap-2.5 rounded-2xl border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-text"
         >
           <AlertTriangle
-            className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
+            className="mt-0.5 h-4 w-4 shrink-0 text-warning-icon"
             aria-hidden="true"
           />
           <p>
@@ -115,10 +115,10 @@ export function TelegramSettingsForm({
       {loadError ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
+          className="flex items-start gap-2.5 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
         >
           <AlertCircle
-            className="mt-0.5 h-4 w-4 shrink-0 text-rose-300"
+            className="mt-0.5 h-4 w-4 shrink-0 text-danger-icon"
             aria-hidden="true"
           />
           <span>{loadError}</span>
@@ -130,9 +130,9 @@ export function TelegramSettingsForm({
           {saveState.error ? (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
+              className="flex items-start gap-2.5 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger-icon" aria-hidden="true" />
               <span>{saveState.error}</span>
             </div>
           ) : null}
@@ -140,9 +140,9 @@ export function TelegramSettingsForm({
           {saveState.success ? (
             <div
               role="status"
-              className="flex items-start gap-2.5 rounded-2xl border border-emerald-400/35 bg-emerald-950/55 px-4 py-3 text-sm text-emerald-200"
+              className="flex items-start gap-2.5 rounded-2xl border border-success-border bg-success-bg px-4 py-3 text-sm text-success-text"
             >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success-icon" aria-hidden="true" />
               <span>{saveState.success}</span>
             </div>
           ) : null}
@@ -150,9 +150,9 @@ export function TelegramSettingsForm({
           {testState.error ? (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
+              className="flex items-start gap-2.5 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger-icon" aria-hidden="true" />
               <span>{testState.error}</span>
             </div>
           ) : null}
@@ -160,9 +160,9 @@ export function TelegramSettingsForm({
           {testState.success ? (
             <div
               role="status"
-              className="flex items-start gap-2.5 rounded-2xl border border-emerald-400/35 bg-emerald-950/55 px-4 py-3 text-sm text-emerald-200"
+              className="flex items-start gap-2.5 rounded-2xl border border-success-border bg-success-bg px-4 py-3 text-sm text-success-text"
             >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success-icon" aria-hidden="true" />
               <span>{testState.success}</span>
             </div>
           ) : null}
@@ -241,7 +241,7 @@ export function TelegramSettingsForm({
             {botTokenError ? (
               <p
                 id="telegram-bot-token-error"
-                className="flex items-center gap-1.5 text-xs font-medium text-rose-300"
+                className="flex items-center gap-1.5 text-xs font-medium text-danger-text"
               >
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{botTokenError}</span>
@@ -281,7 +281,7 @@ export function TelegramSettingsForm({
             {chatIdError ? (
               <p
                 id="telegram-chat-id-error"
-                className="flex items-center gap-1.5 text-xs font-medium text-rose-300"
+                className="flex items-center gap-1.5 text-xs font-medium text-danger-text"
               >
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{chatIdError}</span>

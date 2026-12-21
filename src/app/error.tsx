@@ -21,7 +21,7 @@ export default function AppError({ error, reset }: GlobalErrorProps) {
         aria-labelledby="app-error-title"
         className="liquid-glass flex w-full max-w-md flex-col items-center rounded-3xl p-8 text-center"
       >
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-400/35 bg-rose-950/55 text-rose-300">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-danger-border bg-danger-bg text-danger-icon">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         </span>
 

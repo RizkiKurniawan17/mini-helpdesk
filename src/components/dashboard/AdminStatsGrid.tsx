@@ -17,21 +17,21 @@ export function AdminStatsGrid({ stats }: AdminStatsGridProps) {
       value: stats.open,
       description: "Menunggu ditangani",
       icon: CircleDot,
-      iconClass: "border-amber-400/35 bg-amber-500/15 text-amber-200",
+      iconClass: "border-warning-border bg-warning-bg text-warning-text",
     },
     {
       label: "In Progress",
       value: stats.inProgress,
       description: "Sedang dikerjakan",
       icon: Clock,
-      iconClass: "border-sky-400/35 bg-sky-500/15 text-sky-200",
+      iconClass: "border-info-border bg-info-bg text-info-text",
     },
     {
       label: "Resolved",
       value: stats.resolved,
       description: "Telah diselesaikan",
       icon: CheckCircle2,
-      iconClass: "border-emerald-400/35 bg-emerald-500/15 text-emerald-200",
+      iconClass: "border-success-border bg-success-bg text-success-text",
     },
   ] as const;
 

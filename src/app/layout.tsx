@@ -14,6 +14,8 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const THEME_INIT_SCRIPT = `try{var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",s);}}catch(e){}`;
+
 export const metadata: Metadata = {
   applicationName: "Mini IT Helpdesk",
   title: {
@@ -38,8 +40,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
-  themeColor: "#101820",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef4f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#101820" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -48,6 +52,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script>{THEME_INIT_SCRIPT}</script>
+      </head>
       <body className="min-h-dvh flex flex-col font-sans text-foreground selection:bg-accent/35 selection:text-foreground">
         {children}
       </body>

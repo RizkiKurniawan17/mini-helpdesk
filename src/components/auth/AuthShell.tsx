@@ -1,6 +1,7 @@
 import { Headset } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 type AuthShellProps = {
   title: string;
@@ -20,7 +21,10 @@ export function AuthShell({
   children,
 }: AuthShellProps) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-start px-4 py-8 sm:justify-center sm:px-6 sm:py-12">
+    <main className="relative flex flex-1 flex-col items-center justify-start px-4 py-8 sm:justify-center sm:px-6 sm:py-12">
+      <div className="fixed top-4 right-4 z-20 sm:top-6 sm:right-6">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md space-y-6">
         <header className="flex flex-col items-center text-center">
           <div className="liquid-pill mb-4 inline-flex items-center gap-2.5 px-4 py-2">

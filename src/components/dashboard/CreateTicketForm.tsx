@@ -46,7 +46,7 @@ const PRIORITY_OPTIONS: readonly { value: TicketPriority; label: string }[] = [
 ];
 
 const INPUT_CLASS =
-  "min-h-12 w-full rounded-2xl border border-muted/25 bg-canvas/65 px-4 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/85 aria-[invalid=true]:border-rose-400/75";
+  "min-h-12 w-full rounded-2xl border border-muted/25 bg-canvas/65 px-4 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/85 aria-[invalid=true]:border-danger-border";
 
 function validateTitle(raw: string): string | undefined {
   const trimmed = raw.trim();
@@ -77,7 +77,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   return (
     <p
       id={id}
-      className="flex items-center gap-1.5 text-xs font-medium text-rose-300"
+      className="flex items-center gap-1.5 text-xs font-medium text-danger-text"
     >
       <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{message}</span>
@@ -192,10 +192,10 @@ export function CreateTicketForm({
         {submitError ? (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
+            className="flex items-start gap-2.5 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
           >
             <AlertCircle
-              className="mt-0.5 h-4 w-4 shrink-0 text-rose-300"
+              className="mt-0.5 h-4 w-4 shrink-0 text-danger-icon"
               aria-hidden="true"
             />
             <span>{submitError}</span>
@@ -209,7 +209,7 @@ export function CreateTicketForm({
           className="block text-sm font-medium text-foreground"
         >
           Judul Masalah{" "}
-          <span className="text-rose-300" aria-hidden="true">*</span>
+          <span className="text-danger-icon" aria-hidden="true">*</span>
         </label>
         <input
           ref={titleRef}
@@ -248,7 +248,7 @@ export function CreateTicketForm({
             htmlFor="ticket-category"
             className="block text-sm font-medium text-foreground"
           >
-            Kategori <span className="text-rose-300" aria-hidden="true">*</span>
+            Kategori <span className="text-danger-icon" aria-hidden="true">*</span>
           </label>
           <select
             id="ticket-category"
@@ -277,7 +277,7 @@ export function CreateTicketForm({
             className="block text-sm font-medium text-foreground"
           >
             Prioritas{" "}
-            <span className="text-rose-300" aria-hidden="true">*</span>
+            <span className="text-danger-icon" aria-hidden="true">*</span>
           </label>
           <select
             id="ticket-priority"
@@ -311,7 +311,7 @@ export function CreateTicketForm({
           className="block text-sm font-medium text-foreground"
         >
           Deskripsi Masalah{" "}
-          <span className="text-rose-300" aria-hidden="true">*</span>
+          <span className="text-danger-icon" aria-hidden="true">*</span>
         </label>
         <textarea
           ref={descriptionRef}
@@ -342,7 +342,7 @@ export function CreateTicketForm({
             fieldErrors.description ? "ticket-description-error" : undefined
           }
           placeholder="Jelaskan kronologi kendala, lokasi/perangkat, atau pesan error yang muncul..."
-          className="w-full resize-y rounded-2xl border border-muted/25 bg-canvas/65 px-4 py-3 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/85 aria-[invalid=true]:border-rose-400/75"
+          className="w-full resize-y rounded-2xl border border-muted/25 bg-canvas/65 px-4 py-3 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/85 aria-[invalid=true]:border-danger-border"
         />
         <FieldError
           id="ticket-description-error"

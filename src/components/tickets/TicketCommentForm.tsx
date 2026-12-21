@@ -173,10 +173,10 @@ export function TicketCommentForm({
         {submitError ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
+            className="flex items-start gap-2 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
           >
             <AlertCircle
-              className="mt-0.5 h-4 w-4 shrink-0 text-rose-300"
+              className="mt-0.5 h-4 w-4 shrink-0 text-danger-icon"
               aria-hidden="true"
             />
             <span>{submitError}</span>
@@ -218,13 +218,13 @@ export function TicketCommentForm({
           aria-invalid={fieldError ? "true" : "false"}
           aria-describedby={describedByIds}
           placeholder="Tulis tanggapan, pembaruan progres, atau pertanyaan lanjutan..."
-          className="w-full resize-y rounded-2xl border border-muted/25 bg-canvas/60 px-4 py-3 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/80 aria-[invalid=true]:border-rose-400/75"
+          className="w-full resize-y rounded-2xl border border-muted/25 bg-canvas/60 px-4 py-3 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/80 aria-[invalid=true]:border-danger-border"
         />
 
         {fieldError ? (
           <p
             id="comment-message-error"
-            className="flex items-center gap-1.5 text-xs font-medium text-rose-300"
+            className="flex items-center gap-1.5 text-xs font-medium text-danger-text"
           >
             <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{fieldError}</span>

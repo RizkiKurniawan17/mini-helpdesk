@@ -31,19 +31,19 @@ const STATUS_BUTTONS: readonly {
   {
     value: "open",
     label: "Open",
-    activeClass: "border-amber-400/55 bg-amber-500/20 text-amber-100",
+    activeClass: "border-warning-border bg-warning-bg text-warning-text",
     icon: CircleDot,
   },
   {
     value: "in_progress",
     label: "In Progress",
-    activeClass: "border-sky-400/55 bg-sky-500/20 text-sky-100",
+    activeClass: "border-info-border bg-info-bg text-info-text",
     icon: Clock,
   },
   {
     value: "resolved",
     label: "Resolved",
-    activeClass: "border-emerald-400/55 bg-emerald-500/20 text-emerald-100",
+    activeClass: "border-success-border bg-success-bg text-success-text",
     icon: CheckCircle2,
   },
 ];
@@ -122,10 +122,10 @@ export function TicketStatusControl({
           {state.error ? (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
+              className="flex items-start gap-2 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
             >
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-rose-300"
+                className="mt-0.5 h-4 w-4 shrink-0 text-danger-icon"
                 aria-hidden="true"
               />
               <span>{state.error}</span>
@@ -135,10 +135,10 @@ export function TicketStatusControl({
           {state.success && !state.error ? (
             <div
               role="status"
-              className="flex items-start gap-2 rounded-2xl border border-emerald-400/35 bg-emerald-950/55 px-4 py-3 text-sm text-emerald-200"
+              className="flex items-start gap-2 rounded-2xl border border-success-border bg-success-bg px-4 py-3 text-sm text-success-text"
             >
               <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+                className="mt-0.5 h-4 w-4 shrink-0 text-success-icon"
                 aria-hidden="true"
               />
               <span>{state.success}</span>

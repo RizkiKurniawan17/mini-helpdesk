@@ -1,6 +1,7 @@
 import { Headset, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import { logoutAction } from "@/app/actions/auth";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { RoleBadge } from "@/components/tickets/TicketBadges";
 import type { UserRole } from "@/types/database";
 
@@ -48,6 +49,8 @@ export function DashboardHeader({ fullName, role }: DashboardHeaderProps) {
               <RoleBadge role={role} />
             </div>
           </div>
+
+          <ThemeToggle />
 
           {role === "admin" ? (
             <Link

@@ -145,17 +145,17 @@ export function LiveDashboardSection({
       {syncError ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3.5 text-sm text-rose-200"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3.5 text-sm text-danger-text"
         >
           <div className="flex items-start gap-2.5">
             <AlertCircle
-              className="mt-0.5 h-4 w-4 shrink-0 text-rose-300"
+              className="mt-0.5 h-4 w-4 shrink-0 text-danger-icon"
               aria-hidden="true"
             />
             <div className="space-y-1">
               <p>{syncError}</p>
               {devErrorDetail ? (
-                <p className="font-mono text-xs text-rose-300/90">
+                <p className="font-mono text-xs text-danger-text/90">
                   {devErrorDetail}
                 </p>
               ) : null}
@@ -165,7 +165,7 @@ export function LiveDashboardSection({
           {liveStatus === "unauthorized" ? (
             <Link
               href="/login"
-              className="inline-flex min-h-9 items-center rounded-xl border border-rose-300/40 bg-rose-900/50 px-3 text-xs font-semibold text-rose-100 transition hover:bg-rose-900/80"
+              className="inline-flex min-h-9 items-center rounded-xl border border-danger-border bg-danger-bg-strong px-3 text-xs font-semibold text-danger-text transition hover:opacity-90"
             >
               Masuk Kembali
             </Link>

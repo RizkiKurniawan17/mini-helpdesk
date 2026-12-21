@@ -22,10 +22,10 @@ export function LoginForm() {
         {state.error ? (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-950/55 px-4 py-3 text-sm text-rose-200"
+            className="flex items-start gap-2.5 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
           >
             <AlertCircle
-              className="mt-0.5 h-4 w-4 shrink-0 text-rose-300"
+              className="mt-0.5 h-4 w-4 shrink-0 text-danger-icon"
               aria-hidden="true"
             />
             <span>{state.error}</span>
@@ -38,7 +38,7 @@ export function LoginForm() {
           htmlFor="login-email"
           className="block text-sm font-medium text-foreground"
         >
-          Email <span className="text-rose-300" aria-hidden="true">*</span>
+          Email <span className="text-danger-icon" aria-hidden="true">*</span>
         </label>
         <input
           id="login-email"
@@ -53,12 +53,12 @@ export function LoginForm() {
           aria-invalid={emailError ? "true" : "false"}
           aria-describedby={emailError ? "login-email-error" : undefined}
           placeholder="nama@perusahaan.com"
-          className="min-h-12 w-full rounded-2xl border border-muted/25 bg-canvas/55 px-4 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/75 user-invalid:border-rose-400/75"
+          className="min-h-12 w-full rounded-2xl border border-muted/25 bg-canvas/55 px-4 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/75 user-invalid:border-danger-border"
         />
         {emailError ? (
           <p
             id="login-email-error"
-            className="flex items-center gap-1.5 text-xs font-medium text-rose-300"
+            className="flex items-center gap-1.5 text-xs font-medium text-danger-text"
           >
             <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{emailError}</span>
@@ -71,7 +71,7 @@ export function LoginForm() {
           htmlFor="login-password"
           className="block text-sm font-medium text-foreground"
         >
-          Kata Sandi <span className="text-rose-300" aria-hidden="true">*</span>
+          Kata Sandi <span className="text-danger-icon" aria-hidden="true">*</span>
         </label>
         <div className="relative">
           <input
@@ -86,7 +86,7 @@ export function LoginForm() {
               passwordError ? "login-password-error" : undefined
             }
             placeholder="Masukkan kata sandi"
-            className="min-h-12 w-full rounded-2xl border border-muted/25 bg-canvas/55 py-2.5 pr-12 pl-4 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/75 user-invalid:border-rose-400/75"
+            className="min-h-12 w-full rounded-2xl border border-muted/25 bg-canvas/55 py-2.5 pr-12 pl-4 text-base text-foreground placeholder:text-muted/55 transition focus:border-muted/70 focus:bg-canvas/75 user-invalid:border-danger-border"
           />
           <button
             type="button"
@@ -107,7 +107,7 @@ export function LoginForm() {
         {passwordError ? (
           <p
             id="login-password-error"
-            className="flex items-center gap-1.5 text-xs font-medium text-rose-300"
+            className="flex items-center gap-1.5 text-xs font-medium text-danger-text"
           >
             <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{passwordError}</span>
