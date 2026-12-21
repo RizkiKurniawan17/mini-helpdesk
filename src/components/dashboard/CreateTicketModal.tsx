@@ -3,6 +3,12 @@
 import { Plus, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CreateTicketForm } from "@/components/dashboard/CreateTicketForm";
+import type { TicketWithAuthor } from "@/types/database";
+
+type CreateTicketModalProps = {
+  onTicketCreated: (ticket: TicketWithAuthor) => void;
+  onUnauthorized: () => void;
+};
 
 function isPointerOutsideDialog(
   event: PointerEvent,
@@ -17,7 +23,10 @@ function isPointerOutsideDialog(
   );
 }
 
-export function CreateTicketModal() {
+export function CreateTicketModal({
+  onTicketCreated,
+  onUnauthorized,
+}: CreateTicketModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
@@ -123,6 +132,8 @@ export function CreateTicketModal() {
               key={formKey}
               onSuccess={closeModal}
               onCancel={closeModal}
+              onTicketCreated={onTicketCreated}
+              onUnauthorized={onUnauthorized}
             />
           ) : null}
         </div>

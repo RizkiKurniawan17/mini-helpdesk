@@ -11,6 +11,7 @@ type TicketListProps = {
   tickets: TicketWithAuthor[];
   showAuthor: boolean;
   hasActiveFilters: boolean;
+  animatedIds?: ReadonlySet<string>;
 };
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("id-ID", {
@@ -31,6 +32,7 @@ export function TicketList({
   tickets,
   showAuthor,
   hasActiveFilters,
+  animatedIds,
 }: TicketListProps) {
   if (tickets.length === 0) {
     return (
@@ -69,7 +71,10 @@ export function TicketList({
     <section aria-label="Daftar tiket">
       <ul role="list" className="grid grid-cols-1 gap-4">
         {tickets.map((ticket) => (
-          <li key={ticket.id}>
+          <li
+            key={ticket.id}
+            className={animatedIds?.has(ticket.id) ? "comment-enter" : undefined}
+          >
             <Link
               href={`/tickets/${ticket.id}`}
               className="group block rounded-3xl focus-visible:outline-offset-4"
