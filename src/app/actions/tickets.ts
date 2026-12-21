@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { notifyTicketStatusUpdated } from "@/lib/telegram";
 import { TICKET_STATUSES, type TicketStatus } from "@/types/database";
 
 const UUID_PATTERN =
@@ -49,6 +51,10 @@ export async function updateTicketStatus(
     return { error: "Konfigurasi Supabase (.env.local) belum diisi." };
   }
 
+  let updatedTitle = "";
+  let technicianName = "Teknisi";
+  let actorId = "";
+
   try {
     const supabase = await createClient();
     const {
@@ -63,7 +69,7 @@ export async function updateTicketStatus(
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("role")
+      .select("full_name, role")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -84,6 +90,10 @@ export async function updateTicketStatus(
       };
     }
 
+    actorId = user.id;
+    technicianName =
+      profile.full_name || user.email?.split("@")[0] || "Teknisi";
+
     const { data: updated, error: updateError } = await supabase
       .from("tickets")
       .update({
@@ -91,7 +101,7 @@ export async function updateTicketStatus(
         updated_at: new Date().toISOString(),
       })
       .eq("id", ticketId)
-      .select("id")
+      .select("id, title")
       .maybeSingle();
 
     if (updateError) {
@@ -107,6 +117,8 @@ export async function updateTicketStatus(
     if (!updated) {
       return { error: "Tiket tidak ditemukan atau tidak dapat diperbarui." };
     }
+
+    updatedTitle = updated.title;
   } catch (error) {
     console.error("[tickets] update status error:", error);
     return {
@@ -119,6 +131,16 @@ export async function updateTicketStatus(
 
   revalidatePath("/dashboard");
   revalidatePath(`/tickets/${ticketId}`);
+
+  after(async () => {
+    await notifyTicketStatusUpdated({
+      actorId,
+      ticketId,
+      title: updatedTitle,
+      status,
+      technicianName,
+    });
+  });
 
   return {
     success: `Status tiket diperbarui menjadi ${STATUS_LABELS[status]}.`,

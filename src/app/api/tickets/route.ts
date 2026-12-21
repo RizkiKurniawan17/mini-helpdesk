@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { notifyTicketCreated } from "@/lib/telegram";
 import {
   TICKET_CATEGORIES,
   TICKET_PRIORITIES,
@@ -339,6 +340,21 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   };
 
   revalidatePath("/dashboard");
+
+  const reporterName =
+    ticket.profiles?.full_name ??
+    (auth.user.email?.split("@")[0] || "Pengguna");
+
+  after(async () => {
+    await notifyTicketCreated({
+      actorId: auth.user.id,
+      ticketId: ticket.id,
+      title: ticket.title,
+      category: ticket.category,
+      priority: ticket.priority,
+      reporterName,
+    });
+  });
 
   return jsonResponse({ ticket }, 201);
 }

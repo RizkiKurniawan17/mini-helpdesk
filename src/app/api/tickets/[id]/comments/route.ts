@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { notifyCommentCreated } from "@/lib/telegram";
 import type { TicketAuthor, TicketCommentWithAuthor } from "@/types/database";
 
 const UUID_PATTERN =
@@ -100,7 +101,7 @@ async function authorizeTicketAccess(ticketId: string) {
 
   const { data: ticket, error: ticketError } = await supabase
     .from("tickets")
-    .select("id")
+    .select("id, title")
     .eq("id", ticketId)
     .maybeSingle();
 
@@ -133,7 +134,7 @@ async function authorizeTicketAccess(ticketId: string) {
     };
   }
 
-  return { ok: true as const, supabase, user };
+  return { ok: true as const, supabase, user, ticketTitle: ticket.title };
 }
 
 export async function GET(
@@ -354,6 +355,22 @@ export async function POST(
   };
 
   revalidatePath(`/tickets/${id}`);
+
+  const authorName =
+    comment.profiles?.full_name ??
+    (auth.user.email?.split("@")[0] || "Pengguna");
+  const authorRole = comment.profiles?.role === "admin" ? "admin" : "user";
+
+  after(async () => {
+    await notifyCommentCreated({
+      actorId: auth.user.id,
+      ticketId: id,
+      ticketTitle: auth.ticketTitle,
+      authorName,
+      authorRole,
+      message,
+    });
+  });
 
   return jsonResponse({ comment }, 201);
 }
