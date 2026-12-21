@@ -1,4 +1,4 @@
-import { Headset, LogOut } from "lucide-react";
+import { Headset, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import { logoutAction } from "@/app/actions/auth";
 import { RoleBadge } from "@/components/tickets/TicketBadges";
@@ -48,6 +48,20 @@ export function DashboardHeader({ fullName, role }: DashboardHeaderProps) {
               <RoleBadge role={role} />
             </div>
           </div>
+
+          {role === "admin" ? (
+            <Link
+              href="/settings"
+              aria-label="Pengaturan notifikasi"
+              className="liquid-pill flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 text-sm font-medium text-foreground transition hover:border-muted/60 hover:bg-surface/65 sm:px-4"
+            >
+              <Settings
+                className="h-4 w-4 shrink-0 text-muted"
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline">Pengaturan</span>
+            </Link>
+          ) : null}
 
           <form action={logoutAction}>
             <button

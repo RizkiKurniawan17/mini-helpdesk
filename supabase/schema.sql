@@ -50,6 +50,21 @@ create table if not exists public.ticket_comments (
     foreign key (user_id) references public.profiles (id) on delete cascade
 );
 
+create table if not exists public.app_settings (
+  id integer primary key default 1 check (id = 1),
+  telegram_enabled boolean not null default false,
+  telegram_bot_token text not null default ''
+    constraint app_settings_bot_token_length_check
+    check (char_length(telegram_bot_token) <= 256),
+  telegram_chat_id text not null default ''
+    constraint app_settings_chat_id_length_check
+    check (char_length(telegram_chat_id) <= 64),
+  notify_on_new_ticket boolean not null default true,
+  notify_on_status_change boolean not null default true,
+  notify_on_comment boolean not null default true,
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
 -- ============================================================================
 -- 2. INDEXES
 -- ============================================================================
@@ -146,6 +161,12 @@ create trigger on_tickets_updated
   for each row
   execute function public.set_updated_at();
 
+drop trigger if exists on_app_settings_updated on public.app_settings;
+create trigger on_app_settings_updated
+  before update on public.app_settings
+  for each row
+  execute function public.set_updated_at();
+
 -- ============================================================================
 -- 4. ROW LEVEL SECURITY (RLS)
 -- ============================================================================
@@ -153,6 +174,7 @@ create trigger on_tickets_updated
 alter table public.profiles enable row level security;
 alter table public.tickets enable row level security;
 alter table public.ticket_comments enable row level security;
+alter table public.app_settings enable row level security;
 
 -- ---------- PROFILES ----------
 -- User boleh melihat profilnya sendiri serta profil teknisi (role = 'admin')
@@ -248,6 +270,30 @@ create policy "ticket_comments_insert_policy"
       )
     )
   );
+
+-- ---------- APP SETTINGS ----------
+-- Hanya admin yang boleh membaca & mengubah pengaturan aplikasi (termasuk token bot Telegram).
+drop policy if exists "app_settings_select_admin_policy" on public.app_settings;
+create policy "app_settings_select_admin_policy"
+  on public.app_settings
+  for select
+  to authenticated
+  using (public.is_admin());
+
+drop policy if exists "app_settings_insert_admin_policy" on public.app_settings;
+create policy "app_settings_insert_admin_policy"
+  on public.app_settings
+  for insert
+  to authenticated
+  with check (public.is_admin() and id = 1);
+
+drop policy if exists "app_settings_update_admin_policy" on public.app_settings;
+create policy "app_settings_update_admin_policy"
+  on public.app_settings
+  for update
+  to authenticated
+  using (public.is_admin() and id = 1)
+  with check (public.is_admin() and id = 1);
 
 -- Pastikan batasan panjang input tetap terpasang di database yang sudah ada
 -- (mencegah bypass validasi aplikasi melalui panggilan langsung ke PostgREST).

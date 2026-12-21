@@ -1,4 +1,6 @@
+import { createAdminClient } from "@/lib/supabase/admin";
 import type {
+  AppSettings,
   TicketCategory,
   TicketPriority,
   TicketStatus,
@@ -12,8 +14,28 @@ const MAX_MESSAGES_PER_ACTOR = 5;
 const MAX_MESSAGES_GLOBAL = 20;
 const MAX_TRACKED_ACTORS = 500;
 
+export const TELEGRAM_BOT_TOKEN_PATTERN = /^\d+:[A-Za-z0-9_-]{20,200}$/;
+export const TELEGRAM_CHAT_ID_PATTERN = /^(-?\d{1,32}|@[A-Za-z0-9_]{5,32})$/;
+
 const actorTimestamps = new Map<string, number[]>();
 let globalTimestamps: number[] = [];
+
+const PRIORITY_LABELS: Record<TicketPriority, string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+};
+
+const STATUS_LABELS: Record<TicketStatus, string> = {
+  open: "Open",
+  in_progress: "In Progress",
+  resolved: "Resolved",
+};
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  admin: "Teknisi",
+  user: "User",
+};
 
 function pruneWindow(timestamps: number[], now: number): number[] {
   const cutoff = now - RATE_LIMIT_WINDOW_MS;
@@ -34,7 +56,10 @@ function allowTelegramSend(actorKey?: string): boolean {
       return false;
     }
 
-    if (actorTimestamps.size >= MAX_TRACKED_ACTORS && !actorTimestamps.has(actorKey)) {
+    if (
+      actorTimestamps.size >= MAX_TRACKED_ACTORS &&
+      !actorTimestamps.has(actorKey)
+    ) {
       for (const [key, list] of actorTimestamps) {
         const active = pruneWindow(list, now);
         if (active.length === 0) actorTimestamps.delete(key);
@@ -54,24 +79,7 @@ function allowTelegramSend(actorKey?: string): boolean {
   return true;
 }
 
-const PRIORITY_LABELS: Record<TicketPriority, string> = {
-  low: "Low",
-  medium: "Medium",
-  high: "High",
-};
-
-const STATUS_LABELS: Record<TicketStatus, string> = {
-  open: "Open",
-  in_progress: "In Progress",
-  resolved: "Resolved",
-};
-
-const ROLE_LABELS: Record<UserRole, string> = {
-  admin: "Teknisi",
-  user: "User",
-};
-
-function escapeTelegramHtml(input: string): string {
+export function escapeTelegramHtml(input: string): string {
   return input
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -103,30 +111,56 @@ function formatSnippet(message: string, maxLength: number): string {
   return `${normalized.slice(0, maxLength - 1).trimEnd()}…`;
 }
 
-export async function sendTelegramMessage(
-  htmlMessage: string,
-  actorKey?: string,
-): Promise<void> {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+async function loadTelegramSettings(): Promise<AppSettings | null> {
+  const adminClient = createAdminClient();
+  if (!adminClient) return null;
 
-  if (!botToken || !chatId) {
-    return;
+  try {
+    const { data, error } = await adminClient
+      .from("app_settings")
+      .select(
+        "id, telegram_enabled, telegram_bot_token, telegram_chat_id, notify_on_new_ticket, notify_on_status_change, notify_on_comment, updated_at",
+      )
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) {
+      console.error("[telegram] gagal membaca app_settings:", error.code);
+      return null;
+    }
+
+    return data;
+  } catch (error) {
+    const reason = error instanceof Error ? error.name : "UnknownError";
+    console.error(`[telegram] gagal memuat pengaturan (${reason})`);
+    return null;
   }
+}
 
-  if (!allowTelegramSend(actorKey)) {
-    return;
+async function postToTelegramApi(
+  botToken: string,
+  chatId: string,
+  htmlMessage: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const token = botToken.trim();
+  const targetChatId = chatId.trim();
+
+  if (
+    !TELEGRAM_BOT_TOKEN_PATTERN.test(token) ||
+    !TELEGRAM_CHAT_ID_PATTERN.test(targetChatId)
+  ) {
+    return { ok: false, error: "Format Bot Token atau Chat ID tidak valid." };
   }
 
   try {
     const response = await fetch(
-      `https://api.telegram.org/bot${botToken}/sendMessage`,
+      `https://api.telegram.org/bot${token}/sendMessage`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         redirect: "error",
         body: JSON.stringify({
-          chat_id: chatId,
+          chat_id: targetChatId,
           text: htmlMessage,
           parse_mode: "HTML",
           disable_web_page_preview: true,
@@ -136,13 +170,94 @@ export async function sendTelegramMessage(
     );
 
     if (!response.ok) {
-      // Jangan log URL / token bot agar rahasia tidak bocor ke log server.
-      console.error(`[telegram] sendMessage gagal dengan HTTP ${response.status}`);
+      console.error(
+        `[telegram] sendMessage gagal dengan HTTP ${response.status}`,
+      );
+      if (response.status === 401) {
+        return {
+          ok: false,
+          error: "Bot Token ditolak Telegram (HTTP 401). Periksa kembali token bot Anda.",
+        };
+      }
+      if (response.status === 400) {
+        return {
+          ok: false,
+          error: "Chat ID tidak ditemukan atau bot belum dimulai/dimasukkan ke grup (HTTP 400).",
+        };
+      }
+      if (response.status === 403) {
+        return {
+          ok: false,
+          error: "Bot tidak memiliki izin mengirim pesan ke Chat ID tersebut (HTTP 403).",
+        };
+      }
+      if (response.status === 429) {
+        return {
+          ok: false,
+          error: "Terlalu banyak permintaan ke Telegram API (HTTP 429). Coba lagi sebentar lagi.",
+        };
+      }
+      return {
+        ok: false,
+        error: `Telegram API mengembalikan status HTTP ${response.status}.`,
+      };
     }
+
+    return { ok: true };
   } catch (error) {
     const reason = error instanceof Error ? error.name : "UnknownError";
     console.error(`[telegram] gagal mengirim notifikasi (${reason})`);
+    return {
+      ok: false,
+      error:
+        reason === "TimeoutError"
+          ? "Koneksi ke Telegram API melebihi batas waktu."
+          : "Gagal terhubung ke Telegram API.",
+    };
   }
+}
+
+export async function sendTelegramTestMessage(params: {
+  botToken: string;
+  chatId: string;
+  testedBy: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const html = [
+    "<b>✅ Tes Notifikasi Mini IT Helpdesk</b>",
+    "",
+    `Pesan tes berhasil dikirim oleh <b>${escapeTelegramHtml(params.testedBy)}</b>.`,
+    "Integrasi Telegram Bot siap digunakan.",
+  ].join("\n");
+
+  return postToTelegramApi(params.botToken, params.chatId, html);
+}
+
+type TelegramEventFlag =
+  | "notify_on_new_ticket"
+  | "notify_on_status_change"
+  | "notify_on_comment";
+
+async function sendEventNotification(
+  eventFlag: TelegramEventFlag,
+  htmlMessage: string,
+  actorKey?: string,
+): Promise<void> {
+  const settings = await loadTelegramSettings();
+  if (!settings || !settings.telegram_enabled || !settings[eventFlag]) {
+    return;
+  }
+
+  const botToken = settings.telegram_bot_token.trim();
+  const chatId = settings.telegram_chat_id.trim();
+  if (!botToken || !chatId) {
+    return;
+  }
+
+  if (!allowTelegramSend(actorKey)) {
+    return;
+  }
+
+  await postToTelegramApi(botToken, chatId, htmlMessage);
 }
 
 export type TicketCreatedNotification = {
@@ -168,10 +283,17 @@ export async function notifyTicketCreated(
   ];
 
   if (ticketUrl) {
-    lines.push("", `<a href="${escapeTelegramHtml(ticketUrl)}">Buka Detail Tiket</a>`);
+    lines.push(
+      "",
+      `<a href="${escapeTelegramHtml(ticketUrl)}">Buka Detail Tiket</a>`,
+    );
   }
 
-  await sendTelegramMessage(lines.join("\n"), payload.actorId);
+  await sendEventNotification(
+    "notify_on_new_ticket",
+    lines.join("\n"),
+    payload.actorId,
+  );
 }
 
 export type TicketStatusNotification = {
@@ -198,10 +320,17 @@ export async function notifyTicketStatusUpdated(
   );
 
   if (ticketUrl) {
-    lines.push("", `<a href="${escapeTelegramHtml(ticketUrl)}">Buka Detail Tiket</a>`);
+    lines.push(
+      "",
+      `<a href="${escapeTelegramHtml(ticketUrl)}">Buka Detail Tiket</a>`,
+    );
   }
 
-  await sendTelegramMessage(lines.join("\n"), payload.actorId);
+  await sendEventNotification(
+    "notify_on_status_change",
+    lines.join("\n"),
+    payload.actorId,
+  );
 }
 
 export type CommentCreatedNotification = {
@@ -230,8 +359,15 @@ export async function notifyCommentCreated(
   );
 
   if (ticketUrl) {
-    lines.push("", `<a href="${escapeTelegramHtml(ticketUrl)}">Buka Detail Tiket</a>`);
+    lines.push(
+      "",
+      `<a href="${escapeTelegramHtml(ticketUrl)}">Buka Detail Tiket</a>`,
+    );
   }
 
-  await sendTelegramMessage(lines.join("\n"), payload.actorId);
+  await sendEventNotification(
+    "notify_on_comment",
+    lines.join("\n"),
+    payload.actorId,
+  );
 }

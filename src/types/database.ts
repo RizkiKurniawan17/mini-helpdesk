@@ -124,6 +124,39 @@ export type Database = {
           },
         ];
       };
+      app_settings: {
+        Row: {
+          id: number;
+          telegram_enabled: boolean;
+          telegram_bot_token: string;
+          telegram_chat_id: string;
+          notify_on_new_ticket: boolean;
+          notify_on_status_change: boolean;
+          notify_on_comment: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          id?: number;
+          telegram_enabled?: boolean;
+          telegram_bot_token?: string;
+          telegram_chat_id?: string;
+          notify_on_new_ticket?: boolean;
+          notify_on_status_change?: boolean;
+          notify_on_comment?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          id?: number;
+          telegram_enabled?: boolean;
+          telegram_bot_token?: string;
+          telegram_chat_id?: string;
+          notify_on_new_ticket?: boolean;
+          notify_on_status_change?: boolean;
+          notify_on_comment?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -157,6 +190,12 @@ export type TicketCommentInsert =
   Database["public"]["Tables"]["ticket_comments"]["Insert"];
 export type TicketCommentUpdate =
   Database["public"]["Tables"]["ticket_comments"]["Update"];
+
+export type AppSettings = Database["public"]["Tables"]["app_settings"]["Row"];
+export type AppSettingsInsert =
+  Database["public"]["Tables"]["app_settings"]["Insert"];
+export type AppSettingsUpdate =
+  Database["public"]["Tables"]["app_settings"]["Update"];
 
 export type TicketAuthor = Pick<Profile, "id" | "full_name" | "role">;
 
