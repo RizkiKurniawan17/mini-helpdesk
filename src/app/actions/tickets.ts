@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { after } from "next/server";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { notifyTicketStatusUpdated } from "@/lib/telegram";
 import { TICKET_STATUSES, type TicketStatus } from "@/types/database";
@@ -132,14 +131,12 @@ export async function updateTicketStatus(
   revalidatePath("/dashboard");
   revalidatePath(`/tickets/${ticketId}`);
 
-  after(async () => {
-    await notifyTicketStatusUpdated({
-      actorId,
-      ticketId,
-      title: updatedTitle,
-      status,
-      technicianName,
-    });
+  await notifyTicketStatusUpdated({
+    actorId,
+    ticketId,
+    title: updatedTitle,
+    status,
+    technicianName,
   });
 
   return {

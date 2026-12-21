@@ -113,7 +113,12 @@ function formatSnippet(message: string, maxLength: number): string {
 
 async function loadTelegramSettings(): Promise<AppSettings | null> {
   const adminClient = createAdminClient();
-  if (!adminClient) return null;
+  if (!adminClient) {
+    console.warn(
+      "[telegram] SKIP: SUPABASE_SERVICE_ROLE_KEY atau NEXT_PUBLIC_SUPABASE_URL belum diisi di server (fallback aktif).",
+    );
+    return null;
+  }
 
   try {
     const { data, error } = await adminClient
@@ -125,14 +130,23 @@ async function loadTelegramSettings(): Promise<AppSettings | null> {
       .maybeSingle();
 
     if (error) {
-      console.error("[telegram] gagal membaca app_settings:", error.code);
+      console.error(
+        `[telegram] ERROR query app_settings [${error.code ?? "UNKNOWN"}]: ${error.message}`,
+      );
+      return null;
+    }
+
+    if (!data) {
+      console.warn(
+        "[telegram] SKIP: data app_settings (id = 1) belum tersimpan di database.",
+      );
       return null;
     }
 
     return data;
   } catch (error) {
     const reason = error instanceof Error ? error.name : "UnknownError";
-    console.error(`[telegram] gagal memuat pengaturan (${reason})`);
+    console.error(`[telegram] ERROR memuat pengaturan (${reason})`);
     return null;
   }
 }
@@ -149,6 +163,9 @@ async function postToTelegramApi(
     !TELEGRAM_BOT_TOKEN_PATTERN.test(token) ||
     !TELEGRAM_CHAT_ID_PATTERN.test(targetChatId)
   ) {
+    console.warn(
+      "[telegram] SKIP: format telegram_bot_token atau telegram_chat_id tidak valid.",
+    );
     return { ok: false, error: "Format Bot Token atau Chat ID tidak valid." };
   }
 
@@ -170,8 +187,15 @@ async function postToTelegramApi(
     );
 
     if (!response.ok) {
+      const errorPayload = (await response.json().catch(() => null)) as {
+        description?: string;
+      } | null;
+      const description =
+        typeof errorPayload?.description === "string"
+          ? errorPayload.description
+          : "Tidak ada deskripsi error";
       console.error(
-        `[telegram] sendMessage gagal dengan HTTP ${response.status}`,
+        `[telegram] ERROR sendMessage HTTP ${response.status}: ${description}`,
       );
       if (response.status === 401) {
         return {
@@ -206,7 +230,7 @@ async function postToTelegramApi(
     return { ok: true };
   } catch (error) {
     const reason = error instanceof Error ? error.name : "UnknownError";
-    console.error(`[telegram] gagal mengirim notifikasi (${reason})`);
+    console.error(`[telegram] ERROR gagal mengirim notifikasi (${reason})`);
     return {
       ok: false,
       error:
@@ -242,22 +266,48 @@ async function sendEventNotification(
   htmlMessage: string,
   actorKey?: string,
 ): Promise<void> {
-  const settings = await loadTelegramSettings();
-  if (!settings || !settings.telegram_enabled || !settings[eventFlag]) {
-    return;
-  }
+  try {
+    const settings = await loadTelegramSettings();
+    if (!settings) return;
 
-  const botToken = settings.telegram_bot_token.trim();
-  const chatId = settings.telegram_chat_id.trim();
-  if (!botToken || !chatId) {
-    return;
-  }
+    if (!settings.telegram_enabled) {
+      console.info(
+        `[telegram] SKIP (${eventFlag}): telegram_enabled bernilai false.`,
+      );
+      return;
+    }
 
-  if (!allowTelegramSend(actorKey)) {
-    return;
-  }
+    if (!settings[eventFlag]) {
+      console.info(
+        `[telegram] SKIP (${eventFlag}): flag event bernilai false.`,
+      );
+      return;
+    }
 
-  await postToTelegramApi(botToken, chatId, htmlMessage);
+    const botToken = settings.telegram_bot_token.trim();
+    const chatId = settings.telegram_chat_id.trim();
+    if (!botToken || !chatId) {
+      console.warn(
+        `[telegram] SKIP (${eventFlag}): telegram_bot_token atau telegram_chat_id kosong.`,
+      );
+      return;
+    }
+
+    if (!allowTelegramSend(actorKey)) {
+      console.warn(
+        `[telegram] SKIP (${eventFlag}): batas rate limit notifikasi tercapai.`,
+      );
+      return;
+    }
+
+    const result = await postToTelegramApi(botToken, chatId, htmlMessage);
+    if (result.ok) {
+      console.info(`[telegram] OK (${eventFlag}): notifikasi terkirim.`);
+    }
+  } catch (error) {
+    const reason = error instanceof Error ? error.name : "UnknownError";
+    console.error(`[telegram] ERROR tak terduga pada ${eventFlag} (${reason})`);
+  }
 }
 
 export type TicketCreatedNotification = {

@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { after, NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { notifyTicketCreated } from "@/lib/telegram";
 import {
@@ -345,15 +345,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     ticket.profiles?.full_name ??
     (auth.user.email?.split("@")[0] || "Pengguna");
 
-  after(async () => {
-    await notifyTicketCreated({
-      actorId: auth.user.id,
-      ticketId: ticket.id,
-      title: ticket.title,
-      category: ticket.category,
-      priority: ticket.priority,
-      reporterName,
-    });
+  await notifyTicketCreated({
+    actorId: auth.user.id,
+    ticketId: ticket.id,
+    title: ticket.title,
+    category: ticket.category,
+    priority: ticket.priority,
+    reporterName,
   });
 
   return jsonResponse({ ticket }, 201);
